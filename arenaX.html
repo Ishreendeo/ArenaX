@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArenaX — Championship Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+[data-theme="light"]{
+  --bg:#f2f5fc;
+  --surface:#ffffff;
+  --card:#ffffff;
+  --card2:#eef1f9;
+  --border:rgba(0,0,0,0.08);
+  --border2:rgba(0,0,0,0.15);
+  --accent:#2563eb;
+  --accent-rgb:37,99,235;
+  --accent-light:rgba(37,99,235,0.09);
+  --accent2:#e11d48;
+  --accent3:#0891b2;
+  --text:#0f172a;
+  --text2:#64748b;
+  --text3:#94a3b8;
+  --nav-bg:rgba(242,245,252,0.93);
+  --score-bg:#f8faff;
+  --shadow:0 1px 4px rgba(0,0,0,0.07),0 6px 20px rgba(0,0,0,0.06);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06);
+}
+[data-theme="dark"]{
+  --bg:#07080c;
+  --surface:#0e1018;
+  --card:#131620;
+  --card2:#181c28;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --accent:#e8ff47;
+  --accent-rgb:232,255,71;
+  --accent-light:rgba(232,255,71,0.08);
+  --accent2:#ff4b6e;
+  --accent3:#47c8ff;
+  --text:#f0f2ff;
+  --text2:#6b7491;
+  --text3:#9ba3c4;
+  --nav-bg:rgba(7,8,12,0.9);
+  --score-bg:#07080c;
+  --shadow:0 1px 4px rgba(0,0,0,0.5),0 6px 20px rgba(0,0,0,0.4);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.4);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{transition:background 0.3s,color 0.3s}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;
+  transition:background 0.3s,color 0.3s;
+}
+
+/* LIGHT BG TEXTURE */
+[data-theme="light"] body{
+  background-image:
+    radial-gradient(circle at 10% 10%,rgba(37,99,235,0.07) 0%,transparent 45%),
+    radial-gradient(circle at 90% 85%,rgba(225,29,72,0.05) 0%,transparent 40%),
+    url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%232563eb' fill-opacity='0.025'%3E%3Ccircle cx='20' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="dark"] body{
+  background-image:
+    radial-gradient(circle at 10% 10%,rgba(232,255,71,0.04) 0%,transparent 50%),
+    radial-gradient(circle at 90% 85%,rgba(71,200,255,0.03) 0%,transparent 45%);
+}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:500;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;background:var(--nav-bg);
+  backdrop-filter:blur(20px);border-bottom:1px solid var(--border);
+  transition:background 0.3s,border-color 0.3s;
+}
+.logo{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:25px;
+  letter-spacing:-0.5px;display:flex;align-items:center;gap:8px;color:var(--text);
+}
+.logo-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+[data-theme="light"] .logo-icon{color:#fff}
+[data-theme="dark"] .logo-icon{color:#07080c}
+.logo em{color:var(--accent);font-style:normal;transition:color 0.3s}
+.nav-right{display:flex;align-items:center;gap:10px}
+.tag{
+  padding:6px 14px;border:1px solid var(--border2);border-radius:40px;
+  font-size:12px;font-weight:500;color:var(--text2);
+}
+.tag.live{
+  color:var(--accent);border-color:var(--accent);
+  background:var(--accent-light);display:flex;align-items:center;gap:6px;
+}
+.blink{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.15}}
+
+/* THEME TOGGLE */
+.theme-toggle{
+  width:54px;height:29px;border-radius:40px;
+  border:1.5px solid var(--border2);background:var(--card2);
+  cursor:pointer;position:relative;
+  transition:background 0.3s,border-color 0.3s;flex-shrink:0;
+  padding:0;
+}
+.toggle-knob{
+  width:21px;height:21px;border-radius:50%;
+  background:var(--accent);
+  position:absolute;top:3px;left:3px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),background 0.3s;
+}
+[data-theme="dark"] .toggle-knob{transform:translateX(25px)}
+[data-theme="light"] .toggle-knob::after{content:'☀️'}
+[data-theme="dark"] .toggle-knob::after{content:'🌙'}
+[data-theme="light"] .toggle-knob{background:#2563eb}
+[data-theme="dark"] .toggle-knob{background:#e8ff47}
+
+/* HERO */
+.hero{
+  padding:52px 32px 44px;border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(var(--accent-rgb),0.06) 0%,var(--bg) 55%,rgba(var(--accent-rgb),0.03) 100%);
+  transition:background 0.3s,border-color 0.3s;
+}
+.hero-inner{display:grid;grid-template-columns:1fr 400px;gap:52px;align-items:center}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border:1px solid var(--border2);
+  border-radius:40px;font-size:11px;font-weight:600;
+  color:var(--accent);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:20px;background:var(--accent-light);transition:all 0.3s;
+}
+.hero-title{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(42px,5.5vw,78px);line-height:0.95;letter-spacing:-2px;
+  margin-bottom:20px;color:var(--text);transition:color 0.3s;
+}
+.hero-title em{color:var(--accent);font-style:normal}
+.hero-sub{color:var(--text2);font-size:15px;line-height:1.75;max-width:460px;margin-bottom:36px;transition:color 0.3s}
+.hero-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);border:1px solid var(--border);
+  border-radius:18px;overflow:hidden;max-width:580px;box-shadow:var(--shadow);
+}
+.hstat{background:var(--card);padding:20px 16px;transition:background 0.3s}
+.hstat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;line-height:1;margin-bottom:5px;color:var(--text);transition:color 0.3s}
+.hstat-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+
+/* SPORT PICS */
+.hero-pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.sport-pic{
+  border-radius:16px;overflow:hidden;border:1px solid var(--border);
+  box-shadow:var(--shadow);position:relative;aspect-ratio:1;
+  transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;cursor:pointer;
+}
+.sport-pic:hover{transform:scale(1.04) rotate(-1.5deg);box-shadow:var(--shadow)}
+.sport-pic:nth-child(2){margin-top:22px}
+.sport-pic:nth-child(4){margin-top:-22px}
+.sport-pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s}
+.sport-pic:hover img{transform:scale(1.06)}
+.sport-pic .pic-label{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:10px 12px 12px;font-size:11px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:#fff;
+  background:linear-gradient(to top,rgba(0,0,0,0.72),transparent);
+}
+
+/* MAIN */
+.main{
+  display:grid;grid-template-columns:340px 1fr;gap:1px;
+  background:var(--border);min-height:calc(100vh - 64px);
+  transition:background 0.3s;
+}
+.col{background:var(--bg);padding:28px;transition:background 0.3s}
+
+.section-label{
+  font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text2);margin-bottom:20px;display:flex;align-items:center;gap:10px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* FORM */
+select,input[type=text]{
+  width:100%;padding:13px 16px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;
+  margin-bottom:10px;outline:none;transition:border-color 0.2s,background 0.3s;
+  appearance:none;box-shadow:var(--shadow-sm);
+}
+select:focus,input[type=text]:focus{border-color:var(--accent)}
+[data-theme="light"] select option{background:#fff;color:#0f172a}
+[data-theme="dark"] select option{background:#181c28;color:#f0f2ff}
+
+.add-row{display:flex;gap:8px;margin-bottom:8px}
+.add-row input{margin-bottom:0;flex:1}
+.add-btn{
+  padding:13px 18px;border:none;border-radius:12px;
+  background:var(--accent);
+  font-family:'Syne',sans-serif;font-weight:700;font-size:14px;
+  cursor:pointer;white-space:nowrap;transition:transform 0.15s,opacity 0.15s;flex-shrink:0;
+  box-shadow:var(--shadow-sm);
+}
+[data-theme="light"] .add-btn{color:#fff}
+[data-theme="dark"] .add-btn{color:#07080c}
+.add-btn:hover{transform:translateY(-1px)}
+.add-btn:active{transform:scale(0.97)}
+
+/* TEAM CHIPS */
+.team-list{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.team-chip{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow-sm);animation:slideIn 0.25s ease;
+  transition:background 0.3s,border-color 0.3s;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.chip-left{display:flex;align-items:center;gap:10px}
+.chip-avatar{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--accent-light);border:1.5px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--accent);
+}
+.chip-name{font-weight:600;font-size:14px;color:var(--text)}
+.chip-pts{font-size:11px;color:var(--text2);margin-top:2px}
+.del-btn{
+  width:30px;height:30px;border-radius:8px;
+  border:1px solid rgba(225,29,72,0.2);background:rgba(225,29,72,0.06);
+  color:var(--accent2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  transition:background 0.2s;
+}
+.del-btn:hover{background:rgba(225,29,72,0.15)}
+
+/* RIGHT COL */
+.right-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.action-row{display:flex;gap:10px;flex-wrap:wrap}
+.action-btn{
+  padding:11px 20px;border:none;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;
+  cursor:pointer;transition:transform 0.15s,opacity 0.15s;box-shadow:var(--shadow-sm);
+}
+.action-btn:hover{transform:translateY(-1px)}
+.btn-gen{background:var(--accent)}
+[data-theme="light"] .btn-gen{color:#fff}
+[data-theme="dark"] .btn-gen{color:#07080c}
+.btn-reset{background:var(--card2);color:var(--text2);border:1px solid var(--border2)}
+
+/* TABS */
+.tabs{
+  display:flex;gap:2px;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:4px;margin-bottom:24px;width:fit-content;
+  box-shadow:var(--shadow-sm);
+}
+.tab{padding:8px 20px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);transition:all 0.2s}
+.tab.active{background:var(--card2);color:var(--text);border:1px solid var(--border2)}
+
+/* FX CARDS */
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.fx-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:18px;animation:slideIn 0.3s ease;
+  box-shadow:var(--shadow-sm);transition:border-color 0.2s,box-shadow 0.2s,background 0.3s;
+}
+.fx-card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.fx-card.played{opacity:0.68}
+.fx-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.fx-stage{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+.fx-sport{font-size:11px;color:var(--text2);padding:3px 10px;background:var(--card2);border-radius:6px;border:1px solid var(--border)}
+.fx-teams{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fx-team{flex:1;text-align:center}
+.fx-team-name{font-weight:600;font-size:13px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.score-box{
+  width:100%;padding:10px;background:var(--score-bg);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);
+  font-family:'Syne',sans-serif;font-weight:700;font-size:18px;
+  text-align:center;outline:none;transition:border-color 0.2s,background 0.3s;
+}
+.score-box:focus{border-color:var(--accent)}
+.score-box:disabled{opacity:0.45;cursor:not-allowed}
+.vs-pill{
+  padding:6px 10px;border-radius:8px;
+  background:var(--card2);border:1px solid var(--border);
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--text2);
+  white-space:nowrap;flex-shrink:0;
+}
+.save-match-btn{
+  width:100%;padding:11px;border:1px solid var(--accent);border-radius:10px;
+  background:var(--accent-light);color:var(--accent);
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;
+  cursor:pointer;transition:background 0.2s,color 0.2s;margin-top:12px;
+}
+.save-match-btn:hover{background:var(--accent);color:#fff}
+[data-theme="dark"] .save-match-btn:hover{color:#07080c}
+.played-badge{
+  width:100%;padding:10px;border-radius:10px;text-align:center;
+  background:rgba(8,145,178,0.07);border:1px solid rgba(8,145,178,0.2);
+  font-size:12px;font-weight:600;color:var(--accent3);letter-spacing:1px;margin-top:12px;
+}
+.result-scores{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.result-score{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:var(--text)}
+.result-dash{color:var(--text2);font-size:20px;font-weight:300}
+.draw-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-align:center;margin-bottom:4px}
+
+/* LEADERBOARD */
+.lb-table{width:100%;border-collapse:separate;border-spacing:0 6px}
+.lb-table thead th{
+  font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text2);padding:0 14px 10px;text-align:center;
+}
+.lb-table thead th:nth-child(2){text-align:left}
+.lb-row td{
+  padding:14px;text-align:center;
+  background:var(--card);font-size:14px;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  transition:background 0.3s;
+}
+.lb-row td:first-child{border-radius:12px 0 0 12px;border-left:1px solid var(--border)}
+.lb-row td:last-child{border-radius:0 12px 12px 0;border-right:1px solid var(--border)}
+.lb-row td:nth-child(2){text-align:left;font-weight:600}
+.lb-row.top td{background:var(--accent-light)}
+.lb-pts{color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;font-size:16px}
+.rank-num{font-family:'Syne',sans-serif;font-weight:700;color:var(--text2)}
+.rank-1{color:#f59e0b!important}
+.rank-2{color:var(--text3)!important}
+.rank-3{color:#b45309!important}
+
+/* WINNER */
+.winner-wrap{
+  position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 0.4s;
+}
+.winner-wrap.show{opacity:1;pointer-events:all}
+.winner-box{
+  width:520px;max-width:92vw;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:28px;padding:52px 40px;text-align:center;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+  animation:wPop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes wPop{from{transform:scale(0.75);opacity:0}to{transform:scale(1);opacity:1}}
+.winner-box::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,var(--accent-light),transparent 65%);
+  pointer-events:none;
+}
+.winner-trophy{font-size:72px;margin-bottom:10px;animation:float 2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.winner-label{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:6px}
+.winner-heading{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;letter-spacing:-1px;color:var(--accent);margin-bottom:6px}
+.winner-team{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);margin-bottom:28px}
+.close-winner{
+  padding:13px 32px;border:none;border-radius:12px;
+  background:var(--accent);font-family:'Syne',sans-serif;font-weight:700;font-size:15px;
+  cursor:pointer;transition:transform 0.15s;
+}
+[data-theme="light"] .close-winner{color:#fff}
+[data-theme="dark"] .close-winner{color:#07080c}
+.close-winner:hover{transform:translateY(-2px)}
+
+/* NOTIFICATION */
+.notif{
+  position:fixed;bottom:28px;right:28px;z-index:8000;
+  padding:14px 20px;border-radius:12px;
+  background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);
+  font-size:13px;font-weight:500;color:var(--text);
+  transform:translateY(100px);opacity:0;
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;
+  display:flex;align-items:center;gap:10px;
+}
+.notif.show{transform:translateY(0);opacity:1}
+.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* EMPTY */
+.empty{
+  text-align:center;padding:56px 20px;
+  border:1.5px dashed var(--border2);border-radius:16px;color:var(--text2);
+}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:0.4}
+.empty-text{font-size:14px}
+
+@media(max-width:1000px){
+  .hero-inner{grid-template-columns:1fr}
+  .hero-pics{display:none}
+  .main{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .hero-stats{grid-template-columns:1fr 1fr}
+  nav{padding:0 16px}
+  .hero{padding:36px 16px 28px}
+  .col{padding:18px 14px}
+}
+</style>
+</head>
+<body>
+
+<div class="winner-wrap" id="winnerWrap">
+  <div class="winner-box">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-label">Tournament Champion</div>
+    <div class="winner-heading">CHAMPION</div>
+    <div class="winner-team" id="winnerName"></div>
+    <button class="close-winner" onclick="closeWinner()">Done</button>
+  </div>
+</div>
+
+<div class="notif" id="notif">
+  <div class="notif-dot" id="notifDot"></div>
+  <span id="notifMsg"></span>
+</div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">🏟️</div>
+    Arena<em>X</em>
+  </div>
+  <div class="nav-right">
+    <div class="tag">Multi-Sport</div>
+    <div class="tag live"><span class="blink"></span>Live</div>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle dark/light mode">
+      <div class="toggle-knob"></div>
+    </button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow"><span class="blink"></span>Pro Championship System</div>
+      <div class="hero-title">Arena<em>X</em><br>Manager</div>
+      <div class="hero-sub">Organize school to international championships with automatic fixture generation, manual scoring, and live leaderboards.</div>
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-val" id="hLevel">—</div>
+          <div class="hstat-label">Level</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-val" id="hSport">—</div>
+          <div class="hstat-label">Sport</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-val" id="hTeams">0</div>
+          <div class="hstat-label">Teams</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-val" id="hMatches">0</div>
+          <div class="hstat-label">Matches</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-pics">
+      <div class="sport-pic">
+        <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&q=80" alt="Football" loading="lazy">
+        <div class="pic-label">Football</div>
+      </div>
+      <div class="sport-pic">
+        <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400&q=80" alt="Basketball" loading="lazy">
+        <div class="pic-label">Basketball</div>
+      </div>
+      <div class="sport-pic">
+        <img src="data:image/jpeg;base64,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" alt="Hockey" loading="lazy">
+        <div class="pic-label">Hockey</div>
+      </div>
+      <div class="sport-pic">
+        <img src="https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?w=400&q=80" alt="Volleyball" loading="lazy">
+        <div class="pic-label">Volleyball</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="main">
+  <div class="col">
+    <div class="section-label">Tournament Setup</div>
+    <select id="selLevel" onchange="updateHero()">
+      <option value="">Championship Level</option>
+      <option>School</option><option>Zonal</option><option>District</option>
+      <option>State</option><option>National</option><option>International</option>
+    </select>
+    <select id="selSport" onchange="updateHero()">
+      <option value="">Select Sport</option>
+      <option>⚽ Football</option><option>🏏 Cricket</option><option>🏀 Basketball</option>
+      <option>🏐 Volleyball</option><option>🏑 Hockey</option><option>🤼 Kabaddi</option>
+      <option>🎾 Tennis</option><option>🏸 Badminton</option>
+    </select>
+    <select id="selFormat">
+      <option>League Format</option><option>Round Robin</option>
+      <option>Knockout</option><option>Group Stage</option>
+    </select>
+    <div class="add-row">
+      <input type="text" id="teamInput" placeholder="Team / School name" onkeydown="if(event.key==='Enter')addTeam()">
+      <button class="add-btn" onclick="addTeam()">+ Add</button>
+    </div>
+    <div class="team-list" id="teamList"></div>
+  </div>
+
+  <div class="col">
+    <div class="right-top">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('fixtures',this)">Fixtures</div>
+        <div class="tab" onclick="switchTab('standings',this)">Standings</div>
+      </div>
+      <div class="action-row">
+        <button class="action-btn btn-gen" onclick="generateFixtures()">⚡ Generate Fixtures</button>
+        <button class="action-btn btn-reset" onclick="resetAll()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div id="tabFixtures">
+      <div class="fx-grid" id="fxGrid">
+        <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Add teams and generate fixtures to begin</div></div>
+      </div>
+    </div>
+    <div id="tabStandings" style="display:none">
+      <div id="standingsWrap">
+        <div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Standings appear after fixtures are generated</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let teams=[],fixtures=[];
+
+/* THEME */
+function toggleTheme(){
+  const h=document.documentElement;
+  const next=h.getAttribute('data-theme')==='dark'?'light':'dark';
+  h.setAttribute('data-theme',next);
+  localStorage.setItem('axTheme',next);
+}
+(()=>{const s=localStorage.getItem('axTheme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+
+/* UTILS */
+function mkTeam(n){return{name:n,p:0,w:0,l:0,d:0,gf:0,ga:0,pts:0}}
+function accentColor(){return document.documentElement.getAttribute('data-theme')==='dark'?'#e8ff47':'#2563eb'}
+
+function notify(msg,color){
+  const el=document.getElementById('notif');
+  document.getElementById('notifMsg').textContent=msg;
+  document.getElementById('notifDot').style.background=color||accentColor();
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+function updateHero(){
+  const lv=document.getElementById('selLevel').value;
+  const sp=document.getElementById('selSport').value;
+  document.getElementById('hLevel').textContent=lv||'—';
+  document.getElementById('hSport').textContent=sp?sp.replace(/^\S+\s/,''):'—';
+  document.getElementById('hTeams').textContent=teams.length;
+  document.getElementById('hMatches').textContent=fixtures.length;
+}
+
+/* TEAMS */
+function addTeam(){
+  const inp=document.getElementById('teamInput');
+  const n=inp.value.trim();
+  if(!n)return;
+  if(teams.find(t=>t.name.toLowerCase()===n.toLowerCase())){notify('Team already added!','#e11d48');return;}
+  teams.push(mkTeam(n));inp.value='';
+  renderTeams();renderStandings();updateHero();
+  notify(n+' added ✓');
+}
+function delTeam(i){
+  const nm=teams[i].name;teams.splice(i,1);
+  renderTeams();renderStandings();updateHero();
+  notify(nm+' removed','#e11d48');
+}
+function renderTeams(){
+  const el=document.getElementById('teamList');
+  if(!teams.length){el.innerHTML='';return;}
+  el.innerHTML=teams.map((t,i)=>`
+    <div class="team-chip">
+      <div class="chip-left">
+        <div class="chip-avatar">${t.name.charAt(0).toUpperCase()}</div>
+        <div>
+          <div class="chip-name">${t.name}</div>
+          <div class="chip-pts">${t.pts} pts · ${t.p} played</div>
+        </div>
+      </div>
+      <button class="del-btn" onclick="delTeam(${i})">×</button>
+    </div>`).join('');
+}
+
+/* TABS */
+function switchTab(tab,el){
+  document.getElementById('tabFixtures').style.display=tab==='fixtures'?'block':'none';
+  document.getElementById('tabStandings').style.display=tab==='standings'?'block':'none';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* FIXTURES */
+function generateFixtures(){
+  const lv=document.getElementById('selLevel').value;
+  const sp=document.getElementById('selSport').value;
+  if(!lv||!sp){notify('Select level & sport first!','#e11d48');return;}
+  if(teams.length<2){notify('Add at least 2 teams!','#e11d48');return;}
+  fixtures=[];
+  for(let i=0;i<teams.length;i++)
+    for(let j=i+1;j<teams.length;j++)
+      fixtures.push({home:teams[i].name,away:teams[j].name,sport:sp,level:lv,played:false,hs:null,as:null});
+  renderFixtures();updateHero();
+  notify(fixtures.length+' fixtures generated ⚡');
+}
+function renderFixtures(){
+  const el=document.getElementById('fxGrid');
+  if(!fixtures.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Add teams and generate fixtures</div></div>';
+    return;
+  }
+  el.innerHTML=fixtures.map((m,i)=>`
+    <div class="fx-card${m.played?' played':''}">
+      <div class="fx-meta">
+        <div class="fx-stage">${m.level}</div>
+        <div class="fx-sport">${m.sport}</div>
+      </div>
+      ${m.played?`
+        <div class="result-scores">
+          <div class="result-score">${m.hs}</div>
+          <div class="result-dash">—</div>
+          <div class="result-score">${m.as}</div>
+        </div>
+        <div class="draw-label">${m.hs===m.as?'Draw':m.hs>m.as?m.home+' Win':m.away+' Win'}</div>
+        <div class="played-badge">✓ Result Saved</div>
+      `:`
+        <div class="fx-teams">
+          <div class="fx-team">
+            <div class="fx-team-name">${m.home}</div>
+            <input type="number" min="0" class="score-box" id="hs${i}" placeholder="0">
+          </div>
+          <div class="vs-pill">VS</div>
+          <div class="fx-team">
+            <div class="fx-team-name">${m.away}</div>
+            <input type="number" min="0" class="score-box" id="as${i}" placeholder="0">
+          </div>
+        </div>
+        <button class="save-match-btn" onclick="saveResult(${i})">Save Result</button>
+      `}
+    </div>`).join('');
+}
+function saveResult(i){
+  const m=fixtures[i];if(m.played)return;
+  const hs=parseInt(document.getElementById('hs'+i).value);
+  const as=parseInt(document.getElementById('as'+i).value);
+  if(isNaN(hs)||isNaN(as)||hs<0||as<0){notify('Enter valid scores','#e11d48');return;}
+  m.played=true;m.hs=hs;m.as=as;
+  const H=teams.find(t=>t.name===m.home),A=teams.find(t=>t.name===m.away);
+  H.p++;A.p++;H.gf+=hs;H.ga+=as;A.gf+=as;A.ga+=hs;
+  if(hs>as){H.w++;A.l++;H.pts+=3;}
+  else if(as>hs){A.w++;H.l++;A.pts+=3;}
+  else{H.d++;A.d++;H.pts++;A.pts++;}
+  renderFixtures();renderTeams();renderStandings();
+  notify(m.home+' '+hs+' — '+as+' '+m.away+' saved ✓');
+  checkChampion();
+}
+
+/* STANDINGS */
+function renderStandings(){
+  const el=document.getElementById('standingsWrap');
+  if(!teams.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Standings appear after fixtures are generated</div></div>';
+    return;
+  }
+  const s=[...teams].sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf);
+  el.innerHTML=`<table class="lb-table"><thead><tr>
+    <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
+  </tr></thead><tbody>${s.map((t,i)=>`
+    <tr class="lb-row${i===0&&t.p>0?' top':''}">
+      <td><span class="rank-num rank-${i+1}">${i+1}</span></td>
+      <td>${t.name}</td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
+      <td>${t.gf}</td><td>${t.ga}</td>
+      <td style="color:${t.gf-t.ga>0?'var(--accent)':t.gf-t.ga<0?'var(--accent2)':'var(--text2)'};font-weight:600">${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td>
+      <td><span class="lb-pts">${t.pts}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* CHAMPION */
+function checkChampion(){
+  if(!fixtures.length||!fixtures.every(f=>f.played))return;
+  const c=[...teams].sort((a,b)=>b.pts-a.pts)[0];
+  document.getElementById('winnerName').textContent=c.name;
+  document.getElementById('winnerWrap').classList.add('show');
+}
+function closeWinner(){document.getElementById('winnerWrap').classList.remove('show')}
+
+/* RESET */
+function resetAll(){
+  if(!confirm('Reset everything?'))return;
+  teams=[];fixtures=[];
+  renderTeams();renderFixtures();renderStandings();updateHero();
+  notify('Tournament reset');
+}
+
+updateHero();
+</script>
+</body>
+</html>
