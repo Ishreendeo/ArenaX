@@ -1,2 +1,2 @@
 # ArenaX
-this is my game fixture making website
+Automatically generate gaming tournament fixtures and track scores — no more manual scheduling.
